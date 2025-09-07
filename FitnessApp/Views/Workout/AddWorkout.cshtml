@@ -1,0 +1,54 @@
+@model FitnessApp.ViewModels.AddWorkoutInputModel
+
+<form asp-controller="Workout" asp-action="AddWorkout" method="post">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Workout Name</label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+
+    <div id="exerciseContainer">
+        <div class="exercise mb-3">
+            <select name="Exercises[0].Name" class="form-select">
+                <option selected disabled>Choose exercise</option>
+                <option>Push up</option>
+                <option>Pull up</option>
+                <option>Chin up</option>
+            </select>
+            <div class="input-group mb-3">
+                <span class="input-group-text">Sets</span>
+                <input name="Exercises[0].Sets" type="number" class="form-control" placeholder="Sets">
+                <span class="input-group-text">Reps</span>
+                <input name="Exercises[0].Reps" type="number" class="form-control" placeholder="Reps">
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
+
+<button type="button" class="btn btn-secondary" id="addExercise">Add Another Exercise</button>
+
+<script>
+    let exerciseIndex = 1;
+
+    document.getElementById("addExercise").addEventListener("click", function () {
+        const container = document.getElementById("exerciseContainer");
+        const template = `
+        <div class="exercise mb-3">
+            <select name="Exercises[${exerciseIndex}].Name" class="form-select">
+                <option selected disabled>Choose exercise</option>
+                <option>Push up</option>
+                <option>Pull up</option>
+                <option>Chin up</option>
+            </select>
+            <div class="input-group mb-3">
+                <span class="input-group-text">Sets</span>
+                <input name="Exercises[${exerciseIndex}].Sets" type="number" class="form-control" placeholder="Sets">
+                <span class="input-group-text">Reps</span>
+                <input name="Exercises[${exerciseIndex}].Reps" type="number" class="form-control" placeholder="Reps">
+            </div>
+        </div>`;
+        container.insertAdjacentHTML("beforeend", template);
+        exerciseIndex++;
+    });
+</script>
