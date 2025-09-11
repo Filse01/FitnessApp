@@ -8,7 +8,7 @@ public class WorkoutExercises
     public int Id { get; set; }
         
     [Required]
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; set; }
 
     [Range(1, 100)]
     public int Sets { get; set; }

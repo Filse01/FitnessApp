@@ -26,7 +26,7 @@ public class WorkoutService :  IWorkoutService
             {
                 Name = w.Name,
                 Created = w.Created,
-                Exercises = w.Exercises,
+                Exercises = w.Exercises
             })
             .ToListAsync();
             return workouts;

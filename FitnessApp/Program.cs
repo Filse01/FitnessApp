@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using FitnessApp.Data;
+using FitnessApp.Extensions;
 using FitnessApp.Models;
 using FitnessApp.Services;
 using FitnessApp.Services.Contracts;
@@ -13,17 +14,25 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<FitnessDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
-    .AddEntityFrameworkStores<FitnessDbContext>();
-builder.Services.AddControllersWithViews();
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<FitnessDbContext>()
+    .AddDefaultTokenProviders();
+builder.Services.AddRazorPages();
+builder.Services.AddControllersWithViews()
+    .AddViewOptions(options =>
+    {
+        options.HtmlHelperOptions.ClientValidationEnabled = true;
+    });
 builder.Services.AddScoped<IWorkoutService, WorkoutService>();
+builder.Services.RegisterUserDefinedServices(typeof(IWorkoutService).Assembly);
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
+    await DbSeeder.SeedAsync(app.Services);
 }
 else
 {

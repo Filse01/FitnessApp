@@ -1,54 +1,85 @@
 @model FitnessApp.ViewModels.AddWorkoutInputModel
-
+<div class="mb-4">
+    <a type="button" class="btn btn-danger" asp-controller="Workout" asp-action="Index">Back</a>
+</div>
 <form asp-controller="Workout" asp-action="AddWorkout" method="post">
     <div class="mb-3">
         <label asp-for="Name" class="form-label">Workout Name</label>
-        <input asp-for="Name" class="form-control" />
+        <input asp-for="Name" class="form-control"/>
+        <span asp-validation-for="Name" class="text-danger"></span>
     </div>
 
-    <div id="exerciseContainer">
-        <div class="exercise mb-3">
-            <select name="Exercises[0].Name" class="form-select">
-                <option selected disabled>Choose exercise</option>
-                <option>Push up</option>
-                <option>Pull up</option>
-                <option>Chin up</option>
+    <div id="exerciseContainer" >
+        <div class="exercise mb-3 p-2">
+            <select asp-for="Exercises[0].Name" class="form-select p-1 mb-1" asp-items="@(new SelectList(Model.ExercisesList, "Name", "Name"))">
+                <option value="" selected disabled>Choose exercise</option>
             </select>
             <div class="input-group mb-3">
-                <span class="input-group-text">Sets</span>
-                <input name="Exercises[0].Sets" type="number" class="form-control" placeholder="Sets">
-                <span class="input-group-text">Reps</span>
-                <input name="Exercises[0].Reps" type="number" class="form-control" placeholder="Reps">
+                <span class="input-group-text m-1 my-0">Sets</span>
+                <input name="Exercises[0].Sets" type="number" class="form-control" placeholder="">
+                <span class="input-group-text m-1 my-0">Reps</span>
+                <input name="Exercises[0].Reps" type="number" class="form-control" placeholder="">
             </div>
         </div>
     </div>
 
-    <button type="submit" class="btn btn-primary">Save</button>
-</form>
-
-<button type="button" class="btn btn-secondary" id="addExercise">Add Another Exercise</button>
-
-<script>
-    let exerciseIndex = 1;
-
-    document.getElementById("addExercise").addEventListener("click", function () {
-        const container = document.getElementById("exerciseContainer");
-        const template = `
-        <div class="exercise mb-3">
-            <select name="Exercises[${exerciseIndex}].Name" class="form-select">
-                <option selected disabled>Choose exercise</option>
-                <option>Push up</option>
-                <option>Pull up</option>
-                <option>Chin up</option>
+    <div class="row justify-content-end">
+        <div class="col-md-6">
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+        <div class="col-md-6">
+            <button type="button" class="btn btn-secondary" id="addExercise">Add Another Exercise</button>
+        </div>
+    </div>
+    
+    <template id="exerciseTemplate">
+        <div class="exercise mb-3 p-2">
+            <select name="Exercises[__prefix__].Name" class="form-select">
+                <option value="">Choose exercise</option>
+                @foreach (var exercise in Model.ExercisesList)
+                {
+                    <option value="@exercise.Name">@exercise.Name</option>
+                }
             </select>
             <div class="input-group mb-3">
                 <span class="input-group-text">Sets</span>
-                <input name="Exercises[${exerciseIndex}].Sets" type="number" class="form-control" placeholder="Sets">
+                <input name="Exercises[__prefix__].Sets" type="number" class="form-control" placeholder="Sets">
                 <span class="input-group-text">Reps</span>
-                <input name="Exercises[${exerciseIndex}].Reps" type="number" class="form-control" placeholder="Reps">
+                <input name="Exercises[__prefix__].Reps" type="number" class="form-control" placeholder="Reps">
             </div>
-        </div>`;
-        container.insertAdjacentHTML("beforeend", template);
-        exerciseIndex++;
+            <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.exercise').remove()">Remove</button>
+        </div>
+    </template>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const addBtn = document.getElementById('addExercise');
+        const container = document.getElementById('exerciseContainer');
+        const template = document.getElementById('exerciseTemplate');
+
+        addBtn.addEventListener('click', function () {
+            // 1. Determine the new index by counting existing items
+            const newIndex = container.querySelectorAll('.exercise').length;
+
+            // 2. Clone the template's content
+            // The 'true' argument means we do a deep clone (includes all children)
+            const clone = template.content.cloneNode(true);
+
+            // 3. Find all inputs and selects within the cloned content
+            const formElements = clone.querySelectorAll('select, input');
+
+            // 4. Update the 'name' attribute for each form element
+            formElements.forEach(el => {
+                // Replace the placeholder __prefix__ with the new index
+                el.name = el.name.replace('__prefix__', newIndex);
+            });
+
+            // 5. Append the updated clone to the container
+            container.appendChild(clone);
+        });
     });
 </script>

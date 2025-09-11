@@ -1,4 +1,5 @@
-﻿using FitnessApp.Models;
+﻿using System.Reflection;
+using FitnessApp.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,12 +16,8 @@ public class FitnessDbContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(modelBuilder);
 
-        // Configure the relationship between Workout and Exercise.
-        // A Workout can have many Exercises.
-        modelBuilder.Entity<Workouts>()
-            .HasMany(w => w.Exercises)
-            .WithOne(e => e.Workout)
-            .HasForeignKey(e => e.WorkoutId);
+        modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+        
     }
     public DbSet<Exercises> Exercises { get; set; }
     public DbSet<Workouts> Workouts { get; set; }
